@@ -3,7 +3,7 @@ import Pocketbase from 'pocketbase';
 // Single production PocketBase endpoint for Bomber Trainer V6.
 const POCKETBASE_API_URL = 'https://1cvfxk8t0g09nmz.pwz5.pocketbasecloud.com';
 const pocketbaseClient = new Pocketbase(POCKETBASE_API_URL);
-const ADMIN_EMAIL = 'albertdot91@gmail.com';
+const ADMIN_EMAIL = 'albertdot91111@gmail.com';
 
 // Avoid duplicate reads caused by page/auth re-renders. Keep stale successful
 // values available during a temporary 429 so the app remains usable.
