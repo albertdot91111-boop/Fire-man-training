@@ -2,6 +2,11 @@ name: Configure Bomber Trainer PocketBase
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'BOMBER_TRAINER_SOURCE_V6/scripts/create_collections.py'
+      - '.github/workflows/setup-pocketbase.yml'
 
 permissions:
   contents: read
