@@ -15,5 +15,7 @@ export async function beginGoogleLogin(returnTo = '/') {
   sessionStorage.setItem('pb_oauth_provider', JSON.stringify(provider));
   sessionStorage.setItem('pb_oauth_returnTo', returnTo || '/');
   const authUrl = provider.authURL || provider.authUrl;
-  window.location.assign(authUrl + encodeURIComponent(redirectURL));
+  // PocketBase's manual OAuth example appends the redirect URL directly to authURL.
+  // authURL is already prepared with its redirect_uri parameter by PocketBase.
+  window.location.assign(authUrl + redirectURL);
 }
