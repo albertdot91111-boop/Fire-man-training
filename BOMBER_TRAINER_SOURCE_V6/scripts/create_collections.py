@@ -76,7 +76,17 @@ def main():
     if hs!=200: print("FATAL: PocketBase health failed",hs,h); sys.exit(1)
     status,auth=req("POST","/api/collections/_superusers/auth-with-password",body={"identity":EMAIL,"password":PASSWORD})
     if status!=200: print("FATAL: superuser auth failed",status,auth); sys.exit(1)
-    token=auth["token"]
+    token=auth.get("token")
+    if not token:
+        print("FATAL: PocketBase accepted the request but returned no authentication token.")
+        print("Authentication response fields:", ", ".join(sorted(auth.keys())))
+        if auth.get("mfaId"):
+            print("MFA is required for this superuser account; complete or disable MFA for the automation account.")
+        if auth.get("message"):
+            print("PocketBase message:", auth["message"])
+        if auth.get("data"):
+            print("PocketBase details:", json.dumps(auth["data"], indent=2))
+        sys.exit(1)
     for name,fields in COLLECTIONS.items():
         rules=ACCESS_RULES if name=="bt_access_logs" else SESSION_ADMIN_RULES if name=="bt_sessions" else PROFILE_RULES
         payload={"name":name,"type":"base","fields":fields,**rules}; s,existing=req("GET",f"/api/collections/{name}",token)
