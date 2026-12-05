@@ -21,7 +21,7 @@ ADMIN_EMAIL = os.environ.get("PB_ADMIN_EMAIL", "albertdot91@gmail.com")
 OWNER_RULE = '@request.auth.id != "" && owner = @request.auth.id'
 ADMIN_RULE = f'@request.auth.email = "{ADMIN_EMAIL}"'
 OWNER_OR_ADMIN_RULE = f'({OWNER_RULE}) || ({ADMIN_RULE})'
-ACCESS_OWNER_RULE = '@request.auth.id != "" && @request.data.relation = @request.auth.id'
+ACCESS_OWNER_RULE = '@request.auth.id != "" && @request.body.relation = @request.auth.id'
 
 def req(method, path, token=None, body=None):
     data = json.dumps(body).encode() if body is not None else None
