@@ -78,14 +78,10 @@ def main():
     if status!=200: print("FATAL: superuser auth failed",status,auth); sys.exit(1)
     token=auth.get("token")
     if not token:
-        print("FATAL: PocketBase accepted the request but returned no authentication token.")
-        print("Authentication response fields:", ", ".join(sorted(auth.keys())))
-        if auth.get("mfaId"):
-            print("MFA is required for this superuser account; complete or disable MFA for the automation account.")
-        if auth.get("message"):
-            print("PocketBase message:", auth["message"])
-        if auth.get("data"):
-            print("PocketBase details:", json.dumps(auth["data"], indent=2))
+        print("FATAL: PocketBase authentication returned no token.")
+        print("Authentication HTTP status:", status)
+        print("Authentication response body:", json.dumps(auth, indent=2, ensure_ascii=False))
+        print("Check that POCKETBASE_URL is the instance API base URL and that PB_SUPERUSER_EMAIL/PASSWORD belong to a PocketBase superuser account.")
         sys.exit(1)
     for name,fields in COLLECTIONS.items():
         rules=ACCESS_RULES if name=="bt_access_logs" else SESSION_ADMIN_RULES if name=="bt_sessions" else PROFILE_RULES
