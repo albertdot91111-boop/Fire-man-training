@@ -12,8 +12,9 @@ export async function beginGoogleLogin(returnTo = '/') {
     throw new Error("Google OAuth2 no està activat a PocketBase.");
   }
   const redirectURL = `${window.location.origin}/oauth/callback`;
-  sessionStorage.setItem('pb_oauth_provider', JSON.stringify(provider));
-  sessionStorage.setItem('pb_oauth_returnTo', returnTo || '/');
+  // Persist across the external Google redirect and browser tab/context changes.
+  localStorage.setItem('pb_oauth_provider', JSON.stringify(provider));
+  localStorage.setItem('pb_oauth_returnTo', returnTo || '/');
   const authUrl = provider.authURL || provider.authUrl;
   // PocketBase's manual OAuth example appends the redirect URL directly to authURL.
   // authURL is already prepared with its redirect_uri parameter by PocketBase.
