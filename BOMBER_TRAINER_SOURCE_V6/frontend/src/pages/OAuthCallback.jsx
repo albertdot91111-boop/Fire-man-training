@@ -28,7 +28,13 @@ export default function OAuthCallback() {
         sessionStorage.removeItem("pb_oauth_returnTo");
         navigate(returnTo, { replace: true });
       } catch (e) {
-        setError(e?.message || "No s'ha pogut completar l'accés amb Google.");
+        // Expose the server diagnostic to distinguish OAuth configuration failures.
+        const serverMessage = e?.data?.message || e?.response?.message || e?.originalError?.message;
+        const fieldErrors = e?.data?.data && typeof e.data.data === "object"
+          ? Object.values(e.data.data).map((item) => item?.message).filter(Boolean).join(" ")
+          : "";
+        const status = e?.status ? " (HTTP " + e.status + ")" : "";
+        setError((serverMessage || e?.message || "No s'ha pogut completar l'accés amb Google.") + status + (fieldErrors ? " — " + fieldErrors : ""));
       }
     })();
   }, [location.search, navigate]);
