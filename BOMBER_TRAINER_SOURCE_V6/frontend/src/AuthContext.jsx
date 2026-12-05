@@ -79,6 +79,15 @@ export const AuthProvider = ({ children }) => {
         }
         await registerCurrentAuthenticatedSession();
       } else {
+        // PocketBase keeps an expired token in localStorage even when isValid
+        // is false. Clear it before any public request (including OAuth
+        // auth-method discovery), otherwise some gateways reject the stale
+        // Authorization header with "Missing or invalid authentication".
+        if (pb.authStore.token) {
+          pb.authStore.clear();
+          localStorage.removeItem(AUTH_REFRESH_KEY);
+          clearAccessLogSessionMarker();
+        }
         setUser(null);
         setIsAuthenticated(false);
       }
