@@ -91,6 +91,24 @@ def main():
         print(f"{'UPDATE' if s==200 else 'CREATE'} {name}: {s2}")
         if s2>=400: print(json.dumps(res,indent=2)); sys.exit(1)
     migrate_legacy_ownerless_records(token)
+    # Keep Google OAuth compatible with a Google "Web application" client.
+    # With PKCE enabled PocketBase omits client_secret in the token exchange.
+    us, users_cfg = req("GET", f"/api/collections/{USERS_ID}", token)
+    if us != 200:
+        print("FATAL: could not read users auth configuration", us, users_cfg); sys.exit(1)
+    auth_options = users_cfg.get("authOptions") or {}
+    oauth2 = auth_options.get("oauth2") or {}
+    providers = oauth2.get("providers") or []
+    google = next((p for p in providers if p.get("name") == "google"), None)
+    if not google:
+        print("FATAL: Google OAuth provider is not configured on PocketBase users collection.")
+        sys.exit(1)
+    google["pkce"] = False
+    oauth2["providers"] = providers
+    auth_options["oauth2"] = oauth2
+    s_oauth, oauth_result = req("PATCH", f"/api/collections/{USERS_ID}", token, {"authOptions": auth_options})
+    print(f"UPDATE Google OAuth PKCE disabled: {s_oauth}")
+    if s_oauth >= 400: print(json.dumps(oauth_result, indent=2)); sys.exit(1)
     users_rules={"listRule":f'id = @request.auth.id || @request.auth.email = "{ADMIN_EMAIL}"',"viewRule":f'id = @request.auth.id || @request.auth.email = "{ADMIN_EMAIL}"',"updateRule":"id = @request.auth.id","deleteRule":"id = @request.auth.id","createRule":""}
     s3,res=req("PATCH",f"/api/collections/{USERS_ID}",token,users_rules); print(f"UPDATE users rules: {s3}")
     if s3>=400: print(json.dumps(res,indent=2)); sys.exit(1)
