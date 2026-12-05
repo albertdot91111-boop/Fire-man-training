@@ -14,7 +14,7 @@ export default function OAuthCallback() {
         const params = new URLSearchParams(location.search);
         const code = params.get("code");
         const state = params.get("state");
-        const saved = JSON.parse(sessionStorage.getItem("pb_oauth_provider") || "null");
+        const saved = JSON.parse(localStorage.getItem("pb_oauth_provider") || sessionStorage.getItem("pb_oauth_provider") || "null");
         if (!saved) throw new Error("Falta l'estat OAuth. Torna a intentar-ho.");
         if (saved.state !== state) throw new Error("Estat OAuth no vàlid.");
         if (!code) throw new Error("Falta el codi d'autorització de Google.");
@@ -23,7 +23,9 @@ export default function OAuthCallback() {
         await pb.collection("users").authWithOAuth2Code("google", code, saved.codeVerifier, redirectURL);
         await logAuthenticatedAccess(pb.authStore.record, true);
 
-        const returnTo = sessionStorage.getItem("pb_oauth_returnTo") || "/";
+        const returnTo = localStorage.getItem("pb_oauth_returnTo") || sessionStorage.getItem("pb_oauth_returnTo") || "/";
+        localStorage.removeItem("pb_oauth_provider");
+        localStorage.removeItem("pb_oauth_returnTo");
         sessionStorage.removeItem("pb_oauth_provider");
         sessionStorage.removeItem("pb_oauth_returnTo");
         navigate(returnTo, { replace: true });
