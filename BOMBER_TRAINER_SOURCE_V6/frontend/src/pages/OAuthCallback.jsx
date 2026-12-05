@@ -31,9 +31,11 @@ export default function OAuthCallback() {
         navigate(returnTo, { replace: true });
       } catch (e) {
         // Expose the server diagnostic to distinguish OAuth configuration failures.
-        const serverMessage = e?.data?.message || e?.response?.message || e?.originalError?.message;
-        const fieldErrors = e?.data?.data && typeof e.data.data === "object"
-          ? Object.values(e.data.data).map((item) => item?.message).filter(Boolean).join(" ")
+        // PocketBase JS SDK exposes the parsed API payload on error.response.
+        const payload = e?.response || e?.data || {};
+        const serverMessage = payload?.message || e?.message || e?.originalError?.message;
+        const fieldErrors = payload?.data && typeof payload.data === "object"
+          ? Object.entries(payload.data).map(([field, item]) => field + ": " + (item?.message || "error")).join(" ")
           : "";
         const status = e?.status ? " (HTTP " + e.status + ")" : "";
         setError((serverMessage || e?.message || "No s'ha pogut completar l'accés amb Google.") + status + (fieldErrors ? " — " + fieldErrors : ""));
