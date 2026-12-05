@@ -1,0 +1,25 @@
+name: Configure Bomber Trainer PocketBase
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure collections and access rules
+        env:
+          POCKETBASE_URL: ${{ secrets.POCKETBASE_URL }}
+          PB_SUPERUSER_EMAIL: ${{ secrets.PB_SUPERUSER_EMAIL }}
+          PB_SUPERUSER_PASSWORD: ${{ secrets.PB_SUPERUSER_PASSWORD }}
+          PB_ADMIN_EMAIL: ${{ secrets.PB_ADMIN_EMAIL }}
+        run: |
+          python scripts/create_collections.py
+        working-directory: BOMBER_TRAINER_SOURCE_V6
